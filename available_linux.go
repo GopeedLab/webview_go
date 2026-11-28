@@ -7,12 +7,16 @@ package webview
 #include <dlfcn.h>
 
 static int check_webview_available() {
-  // webkit2gtk 4.0 (GTK 3)
-  void *lib = dlopen("libwebkit2gtk-4.0.so", RTLD_LAZY);
-  if (lib) { dlclose(lib); return 1; }
-  // webkit2gtk 4.1 (GTK 4)
-  lib = dlopen("libwebkit2gtk-4.1.so", RTLD_LAZY);
-  if (lib) { dlclose(lib); return 1; }
+  // The unversioned names only exist where the development files are
+  // installed; runtime-only systems expose WebKitGTK by its soname.
+  const char *lib_names[] = {
+      "libwebkit2gtk-4.1.so", "libwebkit2gtk-4.1.so.0",
+      "libwebkit2gtk-4.0.so", "libwebkit2gtk-4.0.so.0"};
+  size_t i;
+  for (i = 0; i < sizeof(lib_names) / sizeof(lib_names[0]); i++) {
+    void *lib = dlopen(lib_names[i], RTLD_LAZY);
+    if (lib) { dlclose(lib); return 1; }
+  }
   return 0;
 }
 */
