@@ -1548,8 +1548,11 @@ private:
       return loaded_lib;
     }
 
-    constexpr std::array<const char *, 2> lib_names{"libwebkit2gtk-4.1.so",
-                                                    "libwebkit2gtk-4.0.so"};
+    // The unversioned names only exist where the development files are
+    // installed; elsewhere the library is only known by its soname.
+    constexpr std::array<const char *, 4> lib_names{
+        "libwebkit2gtk-4.1.so", "libwebkit2gtk-4.1.so.0",
+        "libwebkit2gtk-4.0.so", "libwebkit2gtk-4.0.so.0"};
     auto found =
         std::find_if(lib_names.begin(), lib_names.end(), [](const char *name) {
           return native_library::is_loaded(name);
