@@ -57,6 +57,19 @@ jobs:
       - name: Run native WebView integration tests
         if: matrix.native && runner.os == 'Linux'
         run: xvfb-run -a go test -tags webview_integration -v -count=1 -timeout 180s .
+      - name: Run native WebView integration tests without the WebKitGTK development files
+        if: matrix.native && runner.os == 'Linux'
+        # End users only have the versioned libwebkit2gtk-4.1.so.0, so hide the
+        # unversioned development symlink while running the tests.
+        run: |
+          go test -tags webview_integration -c -o /tmp/webview.test .
+          dev_link="$(pkg-config --variable=libdir webkit2gtk-4.1)/libwebkit2gtk-4.1.so"
+          test -L "$dev_link"
+          sudo mv "$dev_link" "$dev_link.hidden"
+          trap 'sudo mv "$dev_link.hidden" "$dev_link"' EXIT
+          # Example() only runs in verbose mode and waits for binding promises,
+          # which need script evaluation, before the tests and their timeout start.
+          timeout 300 xvfb-run -a /tmp/webview.test -test.count=1 -test.timeout 180s
       - name: Run native WebView integration tests
         if: matrix.native && runner.os != 'Linux'
         run: go test -tags webview_integration -v -count=1 -timeout 180s .
