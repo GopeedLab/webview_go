@@ -12,11 +12,11 @@ jobs:
         # Go 1.22 didn't output the above "warning" so we're using this version.
         # Go 1.17 is the minimum supported version (runtime/cgo.Handle).
         include:
-          - { image: macos-14, go: "1.22", native: true }
-          - { image: macos-14, go: "1.21" }
-          - { image: macos-14, go: "1.20" }
+          - { image: macos-15, go: "1.22", native: true }
+          - { image: macos-15, go: "1.21" }
+          - { image: macos-15, go: "1.20" }
           # Go 1.19 is the earliest version available for ARM64.
-          - { image: macos-14, go: "1.19" }
+          - { image: macos-15, go: "1.19" }
           # macos-15-intel runner has x86_64 support which is needed for old versions of Go
           - { image: macos-15-intel, go: "1.18" }
           - { image: macos-15-intel, go: "1.17" }
