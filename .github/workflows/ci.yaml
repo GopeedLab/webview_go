@@ -12,11 +12,11 @@ jobs:
         # Go 1.22 didn't output the above "warning" so we're using this version.
         # Go 1.17 is the minimum supported version (runtime/cgo.Handle).
         include:
-          - { image: macos-14, go: "1.22", native: true }
-          - { image: macos-14, go: "1.21" }
-          - { image: macos-14, go: "1.20" }
+          - { image: macos-15, go: "1.22", native: true }
+          - { image: macos-15, go: "1.21" }
+          - { image: macos-15, go: "1.20" }
           # Go 1.19 is the earliest version available for ARM64.
-          - { image: macos-14, go: "1.19" }
+          - { image: macos-15, go: "1.19" }
           # macos-15-intel runner has x86_64 support which is needed for old versions of Go
           - { image: macos-15-intel, go: "1.18" }
           - { image: macos-15-intel, go: "1.17" }
@@ -57,6 +57,19 @@ jobs:
       - name: Run native WebView integration tests
         if: matrix.native && runner.os == 'Linux'
         run: xvfb-run -a go test -tags webview_integration -v -count=1 -timeout 180s .
+      - name: Run native WebView integration tests without the WebKitGTK development files
+        if: matrix.native && runner.os == 'Linux'
+        # End users only have the versioned libwebkit2gtk-4.1.so.0, so hide the
+        # unversioned development symlink while running the tests.
+        run: |
+          go test -tags webview_integration -c -o /tmp/webview.test .
+          dev_link="$(pkg-config --variable=libdir webkit2gtk-4.1)/libwebkit2gtk-4.1.so"
+          test -L "$dev_link"
+          sudo mv "$dev_link" "$dev_link.hidden"
+          trap 'sudo mv "$dev_link.hidden" "$dev_link"' EXIT
+          # Example() only runs in verbose mode and waits for binding promises,
+          # which need script evaluation, before the tests and their timeout start.
+          timeout 300 xvfb-run -a /tmp/webview.test -test.count=1 -test.timeout 180s
       - name: Run native WebView integration tests
         if: matrix.native && runner.os != 'Linux'
         run: go test -tags webview_integration -v -count=1 -timeout 180s .
